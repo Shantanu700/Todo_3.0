@@ -4,8 +4,7 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
 )
 
-
-from apps.core.api.v1.views import DropdownAV, LoginAV
+from apps.core.api.v1.views import DropdownAV, LoginAV, TaskAV
 
 # Write your urls here
 
@@ -21,5 +20,9 @@ urlpatterns = [
     path(
         "api/token/refresh/",
         TokenRefreshView.as_view(),
+    ),
+    path(
+        "task/",
+        TaskAV.as_view(),
     ),
 ]

@@ -15,7 +15,7 @@ from redis import AuthenticationError
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework import serializers
-
+from rest_framework import viewsets
 
 from drf_spectacular.utils import (
     extend_schema,
@@ -32,8 +32,10 @@ from base.api.v1.decorators import extend_schema_response
 from apps.core.api.v1.serializers import (
     DropDownSerializer,
     LoginSerializer,
+    TaskSerializer,
 )
-from apps.core.models import BaseModel, User, DropDown
+from apps.core.models import BaseModel, User, DropDown, UserTask
+from apps.core.enums import Status
 
 # Write your views here
 
@@ -91,7 +93,7 @@ class LoginAV(BaseAV):
         credentials = decrypted_auth.split(":")
         print(credentials)
         return {
-            "phone_number": credentials[0],
+            "email": credentials[0],
             "password": credentials[1],
         }
 
@@ -143,3 +145,51 @@ class LoginAV(BaseAV):
             "msg": "Logout successfull.",
         }
         return Response(response, status=status.HTTP_200_OK)
+
+
+class TaskAV(BaseAV):
+
+    def get(self, request):
+        tasks = request.user.user_tasks.all()
+        serializer = TaskSerializer(tasks, many=True)
+        return Response(serializer.data)
+
+    def post(self, request):
+        data = request.data
+        data["user"] = request.user.id
+        serializer = TaskSerializer(data=data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({"msg": "Task Added"})
+        else:
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def put(self, request):
+        data = request.data
+        uuid = data.pop("uuid", None)
+        if not request.user.user_tasks.filter(uuid=uuid).exists():
+            return Response(
+                {"msg": "Task Not Found"}, status=status.HTTP_400_BAD_REQUEST
+            )
+        task = request.user.user_tasks.get(uuid=uuid)
+        serializer = TaskSerializer(task, data=data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({"msg": "Task Updated"})
+        else:
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def delete(self, request):
+        data = request.data
+        uuid = data.pop("uuid", None)
+        if not request.user.user_tasks.filter(uuid=uuid).exists():
+            return Response(
+                {"msg": "Task Not Found"}, status=status.HTTP_400_BAD_REQUEST
+            )
+        task = request.user.user_tasks.get(uuid=uuid)
+        serializer = TaskSerializer(task, data={"status": Status.DELETED}, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({"msg": "Task Deleted"})
+        else:
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

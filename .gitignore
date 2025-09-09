@@ -6,3 +6,5 @@ settings.py
 cert.pem
 key.pem
 dump.rdb
+media
+certs

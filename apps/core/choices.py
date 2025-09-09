@@ -1,17 +1,8 @@
 from django.db import models
-from jsonschema_specifications import REGISTRY
 
 
-class UserRoleChoices(models.TextChoices):
-    USER = "USER", "User"
-    MUNICIPAL = "MUNICIPAL", "Municipal"
-    FIELD_WORKER = "FIELD_WORKER", "Field Worker"
-    CONTRACTOR = "CONTRACTOR", "Contractor"
-
-
-class CompalaintsChoices(models.TextChoices):
-    REGISTERED = "Registered", "REGISTERED"
-    APPROOVED = "Approoved", "APPROOVED"
+class UserTaskStatusChoices(models.TextChoices):
     PENDING = "Pending", "PENDING"
+    IN_PROGRESS = "In Progress", "IN_PROGRESS"
     COMPLETED = "Completed", "COMPLETED"
     DELETED = "Deleted", "DELETED"

@@ -4,7 +4,7 @@ from rest_framework import serializers
 
 from base.api.v1.serializers import BaseSerializer
 
-from apps.core.models import DropDown, User
+from apps.core.models import DropDown, User, UserTask
 
 # Write your serializers here
 
@@ -28,3 +28,10 @@ class LoginSerializer(BaseSerializer):
         user.set_password(validated_data.get("password"))
         user.save()
         return user
+
+
+class TaskSerializer(BaseSerializer):
+
+    class Meta:
+        model = UserTask
+        fields = "__all__"

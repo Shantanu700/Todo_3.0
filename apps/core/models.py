@@ -4,9 +4,10 @@ import uuid6
 from django.contrib.gis.db import models
 from django.contrib.auth.models import AbstractUser, UserManager
 
-from apps.core.choices import UserRoleChoices, CompalaintsChoices
+from apps.core.choices import UserTaskStatusChoices
 from apps.core.enums import Status
 from apps.core.managers import DeleteStatusManager
+from apps.core.logs_models import UserLogs
 
 from config.defaults import DEFAULT_ON_DELETE
 
@@ -45,7 +46,7 @@ class User(BaseModel, AbstractUser):
 
     first_name = None
     last_name = None
-    username = None
+    # username = None
     email = models.EmailField(max_length=100, null=False, blank=False, unique=True)
     name = models.CharField(max_length=50, null=True)
 
@@ -53,7 +54,7 @@ class User(BaseModel, AbstractUser):
 
     USERNAME_FIELD = "email"
 
-    REQUIRED_FIELDS = []
+    REQUIRED_FIELDS = ["username"]
 
 
 class DropDown(BaseModel):
@@ -67,3 +68,15 @@ class DropDown(BaseModel):
 
     def __str__(self):
         return self.label
+
+
+class UserTask(BaseModel):
+    user = models.ForeignKey(
+        User, on_delete=DEFAULT_ON_DELETE, related_name="user_tasks"
+    )
+    title = models.CharField(max_length=50)
+    description = models.TextField(max_length=512, null=True)
+    task_status = models.CharField(
+        choices=UserTaskStatusChoices, default=UserTaskStatusChoices.PENDING
+    )
+    deadline = models.DateTimeField(null=True)
