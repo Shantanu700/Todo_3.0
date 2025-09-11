@@ -11,8 +11,8 @@ class UserLogs(models.Model):
         "core.User", on_delete=DEFAULT_ON_DELETE, related_name="user_logs"
     )
     content_type = models.ForeignKey(ContentType, on_delete=DEFAULT_ON_DELETE)
-    object_id = models.PositiveBigIntegerField()
-    content_object = GenericForeignKey("content_type", "object_id")
+    object_id = models.PositiveBigIntegerField(null=True)
+    # content_object = GenericForeignKey("content_type", "object_id")
 
     class Meta:
         indexes = [

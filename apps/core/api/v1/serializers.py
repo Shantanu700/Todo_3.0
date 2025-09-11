@@ -1,4 +1,4 @@
-from os import read
+from os import read, write
 from attr import field
 from rest_framework import serializers
 
@@ -17,6 +17,8 @@ class DropDownSerializer(BaseSerializer):
 
 
 class LoginSerializer(BaseSerializer):
+
+    password = serializers.CharField(write_only=True)
 
     class Meta:
         model = User

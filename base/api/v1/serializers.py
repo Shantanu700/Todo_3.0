@@ -13,6 +13,7 @@ class BaseSerializer(serializers.ModelSerializer):
     def __init__(self, *args, **kwargs):
         fields = kwargs.pop("fields", None)
         exclude = kwargs.pop("exclude", None)
+        exclude_base = kwargs.pop("exclude_base", True)
 
         super(BaseSerializer, self).__init__(*args, **kwargs)
 
@@ -27,7 +28,10 @@ class BaseSerializer(serializers.ModelSerializer):
             for each in difference:
                 self.fields.pop(each)
         elif exclude is not None:
-            trash = set(exclude).intersection(set(BaseModel.BASE_MODEL_FIELDS))
+            if exclude_base:
+                trash = set(exclude).union(set(BaseModel.BASE_MODEL_FIELDS))
+            else:
+                trash = set(exclude)
             for each in trash:
                 self.fields.pop(each)
         else:
